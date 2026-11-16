@@ -8,7 +8,7 @@ import type { FareState } from "@/lib/fare-code";
 import { DEFAULT_FARE_STATE, FARE_QUERY_KEY, parseAsFareCode, type Party } from "@/lib/fare-search";
 
 const ECRL_FROM = "Gombak" as const;
-const ECRL_TO = DEFAULT_FARE_STATE.to;
+const ECRL_TO: StationName = DEFAULT_FARE_STATE.to ?? "Kota Bharu";
 
 function legTo(to: StationName | null): StationName {
   return to && to !== ECRL_FROM ? to : ECRL_TO;

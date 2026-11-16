@@ -709,7 +709,7 @@ export function LrtTab() {
           <DrawerHeader>
             <DrawerTitle>{m.trip.breakdownTitle}</DrawerTitle>
           </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+          <div className="scroll-fade min-h-0 max-h-[70dvh] flex-1 overflow-y-auto px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
             <FareStack {...stackProps} part="all" withCopy />
           </div>
         </DrawerContent>
