@@ -8,6 +8,7 @@ const pages = [
   { path: "/station", priority: 0.7 },
   { path: "/table", priority: 0.7 },
   { path: "/map", priority: 0.5 },
+  { path: "/lrt", priority: 0.6 },
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

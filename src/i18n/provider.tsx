@@ -49,6 +49,8 @@ function pageCopy(m: Messages, rawPathname: string) {
     return { title: m.meta.tableTitle, description: m.meta.tableDescription };
   if (pathname.startsWith("/map"))
     return { title: m.meta.mapTitle, description: m.meta.mapDescription };
+  if (pathname.startsWith("/lrt"))
+    return { title: m.meta.lrtTitle, description: m.meta.lrtDescription };
   return { title: m.meta.tripTitle, description: m.meta.tripDescription };
 }
 

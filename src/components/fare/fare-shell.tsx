@@ -21,6 +21,22 @@ import type { PromoPhase } from "@/data/fares";
 import { usePromoPhase } from "@/components/fare/shared";
 import type { Messages } from "@/i18n/types";
 
+function barePath(pathname: string) {
+  return pathname.replace(/^\/ms(?=\/|$)/, "") || "/";
+}
+
+function withLocale(pathname: string, path: string) {
+  return pathname.startsWith("/ms") ? `/ms${path}` : path;
+}
+
+function lrtNotes(m: Messages) {
+  return [
+    { key: "ticket", label: m.lrt.ticketLabel, text: m.lrt.ticketText },
+    { key: "separate", label: m.lrt.separateLabel, text: m.lrt.separateText },
+    { key: "source", label: m.lrt.sourceLabel, text: m.lrt.sourceText },
+  ];
+}
+
 function footnotesFor(m: Messages, phase: PromoPhase | null) {
   const notes = [
     { key: "return", label: m.shell.returnLabel, text: m.shell.returnText },
@@ -198,9 +214,12 @@ function TabNavView({ params }: { params: URLSearchParams }) {
 export function FareShell({ children }: { children: React.ReactNode }) {
   const { m } = useI18n();
   const phase = usePromoPhase();
-  const bare = usePathname().replace(/^\/ms(?=\/|$)/, "") === "/map";
+  const pathname = usePathname();
+  const bare = barePath(pathname);
+  const isMap = bare === "/map";
+  const isLrt = bare === "/lrt";
 
-  if (bare)
+  if (isMap)
     return (
       <>
         <Suspense fallback={null}>
@@ -211,22 +230,24 @@ export function FareShell({ children }: { children: React.ReactNode }) {
     );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background max-lg:has-[[data-fare-peek]]:pb-[calc(8rem+env(safe-area-inset-bottom,0px))]">
+    <div className="flex min-h-dvh flex-col bg-background max-lg:has-[[data-fare-peek]]:pb-[calc(8rem+env(safe-area-inset-bottom,0px))] max-md:has-[[data-lrt-peek]]:pb-[calc(8rem+env(safe-area-inset-bottom,0px))]">
       <Suspense fallback={null}>
         <Shortcuts />
       </Suspense>
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-6 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pr-[max(1rem,env(safe-area-inset-right))] pb-6 pl-[max(1rem,env(safe-area-inset-left))] max-lg:min-h-dvh md:pr-[max(1.5rem,env(safe-area-inset-right))] md:pb-10 md:pl-[max(1.5rem,env(safe-area-inset-left))]">
         <div className="flex min-w-0 flex-col gap-2">
           <header>
-            <h1 className="type-page-title min-w-0">{m.shell.title}</h1>
+            <h1 className="type-page-title min-w-0">{isLrt ? m.lrt.title : m.shell.title}</h1>
           </header>
         </div>
         <Suspense>
           <LegacyParamsRedirect />
         </Suspense>
-        <Suspense fallback={<TabNavView params={new URLSearchParams()} />}>
-          <TabNav />
-        </Suspense>
+        {isLrt ? null : (
+          <Suspense fallback={<TabNavView params={new URLSearchParams()} />}>
+            <TabNav />
+          </Suspense>
+        )}
         <div className="pt-0">{children}</div>
       </main>
       <footer className="mt-auto max-lg:mt-0">
@@ -234,7 +255,7 @@ export function FareShell({ children }: { children: React.ReactNode }) {
           <Card>
             <CardContent className="flex flex-col gap-6">
               <dl className="grid gap-x-8 gap-y-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                {footnotesFor(m, phase).map((note) => (
+                {(isLrt ? lrtNotes(m) : footnotesFor(m, phase)).map((note) => (
                   <div key={note.key} className="flex flex-col gap-0.5">
                     <dt className="font-medium text-foreground">{note.label}</dt>
                     <dd className="leading-relaxed text-muted-foreground">{note.text}</dd>
@@ -243,6 +264,27 @@ export function FareShell({ children }: { children: React.ReactNode }) {
               </dl>
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex flex-col gap-1">
+                  <p className="text-xs text-muted-foreground">
+                    {isLrt ? (
+                      <>
+                        {m.lrt.backBefore}
+                        <Link
+                          href={withLocale(pathname, "/trip")}
+                          className="font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                          {m.lrt.back}
+                        </Link>
+                        {m.lrt.backAfter}
+                      </>
+                    ) : (
+                      <Link
+                        href={withLocale(pathname, "/lrt")}
+                        className="font-medium text-foreground underline-offset-4 hover:underline"
+                      >
+                        {m.lrt.entry}
+                      </Link>
+                    )}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {m.shell.learnMoreBefore}
                     <a

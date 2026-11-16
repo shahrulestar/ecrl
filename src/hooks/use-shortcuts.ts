@@ -37,15 +37,15 @@ export function Shortcuts() {
         return;
       }
 
+      const bare = pathname.replace(/^\/ms(?=\/|$)/, "");
       const tabIndex = ["1", "2", "3"].indexOf(event.key);
-      if (tabIndex >= 0) {
+      if (tabIndex >= 0 && !bare.startsWith("/lrt")) {
         const id = TABS[tabIndex];
         const q = params.get(FARE_QUERY_KEY);
         router.push(`/${id}${q ? `?${FARE_QUERY_KEY}=${encodeURIComponent(q)}` : ""}`);
         return;
       }
 
-      const bare = pathname.replace(/^\/ms(?=\/|$)/, "");
       if (key === "s" && bare.startsWith("/trip")) {
         setQuery({ from: state.to, to: state.from });
         return;

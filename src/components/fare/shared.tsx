@@ -61,11 +61,13 @@ export function StationSelect({
   label,
   value,
   onChange,
+  omit,
 }: {
   id: string;
   label: string;
   value: StationName | null;
   onChange: (value: StationName) => void;
+  omit?: readonly StationName[];
 }) {
   const { m } = useI18n();
   const searchable = id === "from" || id === "line-from";
@@ -106,18 +108,22 @@ export function StationSelect({
           alignItemWithTrigger={false}
           className="max-h-[min(18rem,var(--available-height))]"
         >
-          {STATES.map((state) => (
-            <SelectGroup key={state}>
-              <SelectLabel>{state}</SelectLabel>
-              {stations
-                .filter((station) => station.state === state)
-                .map((station) => (
+          {STATES.map((state) => {
+            const group = stations.filter(
+              (station) => station.state === state && !omit?.includes(station.name),
+            );
+            if (group.length === 0) return null;
+            return (
+              <SelectGroup key={state}>
+                <SelectLabel>{state}</SelectLabel>
+                {group.map((station) => (
                   <SelectItem key={station.name} value={station.name} className="min-h-11">
                     {code(station.index)} {station.name}
                   </SelectItem>
                 ))}
-            </SelectGroup>
-          ))}
+              </SelectGroup>
+            );
+          })}
         </SelectContent>
       </Select>
     </div>

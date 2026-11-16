@@ -2,7 +2,7 @@ const STATIC_CACHE = "ecrl-static-v2";
 const SHELL_CACHE = "ecrl-shell-v2";
 const META_CACHE = "ecrl-meta-v2";
 const KEEP = new Set([STATIC_CACHE, SHELL_CACHE, META_CACHE]);
-const PAGES = ["/trip", "/station", "/table", "/map"];
+const PAGES = ["/trip", "/station", "/table", "/map", "/lrt"];
 const localeKey = new Request("https://offline.ecrl/locale");
 
 function barePage(pathname) {
